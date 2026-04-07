@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+	<base target="_top">
+	<style>
+        :root {
+            --google-blue: #1a73e8;
+            --google-blue-hover: #1765cc;
+            --google-gray: #5f6368;
+            --bg-card: #ffffff;
+            --border-color: #dadce0;
+            --text-main: #3c4043;
+        }
+
+        body {
+            font-family: 'Roboto', 'Segoe UI', Tahoma, sans-serif;
+            padding: 0;
+            margin: 0;
+            color: var(--text-main);
+
+            font-size: 13px;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        /* Header Section */
+        .header {
+            padding: 16px;
+            background-color: var(--bg-sidebar);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        h3 {
+            margin: 0 0 4px 0;
+            font-weight: 500;
+            font-size: 16px;
+            color: var(--google-gray);
+        }
+
+        .description {
+            font-size: 12px;
+            color: var(--google-gray);
+            margin: 0;
+        }
+
+        /* Scrollable Calendar List */
+        #calendarList {
+            flex-grow: 1;
+            padding: 16px;
+            overflow-y: auto;
+        }
+
+        .cal-item {
+            background-color: var(--bg-card);
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 8px;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.1s ease;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 1px 2px rgba(60, 64, 67, 0.1);
+        }
+
+        .cal-item:hover {
+            background-color: #f1f3f4;
+            border-color: #bdc1c6;
+        }
+
+        .cal-item:active {
+            transform: scale(0.98);
+        }
+
+        .selected {
+            background-color: #e8f0fe;
+            border-color: var(--google-blue);
+            color: var(--google-blue);
+            font-weight: 500;
+        }
+
+        .selected::after {
+            content: '✓';
+            font-size: 14px;
+        }
+
+        /* Fixed Footer/Button Group */
+        .button-group {
+            padding: 16px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            position: sticky;
+            bottom: 0;
+        }
+
+        #status-msg {
+            height: 16px;
+            font-size: 11px;
+            text-align: center;
+            margin-bottom: 4px;
+            font-weight: 500;
+        }
+
+        button {
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 500;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.2s;
+            outline: none;
+        }
+
+        /* Primary Action (Capture) */
+        button.primary {
+            background-color: #1a73e8;
+            color: white;
+            border: none;
+            padding: 10px;
+            font-weight: 500;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        button.primary:hover {
+            background-color: #1765cc;
+        }
+
+        /* Close Action (Ghost Style) */
+        .btn-close {
+            background-color: transparent;
+            color: #5f6368;
+            border: 1px solid #dadce0;
+            padding: 8px;
+            font-size: 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-top: 5px;
+        }
+
+        .btn-close:hover {
+            background-color: #f1f3f4;
+            color: #3c4043;
+        }
+
+        /* Status Message Styling */
+        #status-msg {
+            min-height: 18px;
+            font-size: 11px;
+            text-align: center;
+            margin: 4px 0;
+            font-weight: 500;
+        }
+
+        button.secondary {
+            background-color: var(--bg-card);
+            color: var(--google-blue);
+            border: 1px solid var(--border-color);
+        }
+
+        button.secondary:hover {
+            background-color: #f1f3f4;
+            border-color: #d2d2d2;
+        }
+
+        /* Loading/Error states */
+        .loading {
+            text-align: center;
+            color: var(--google-gray);
+            padding-top: 40px;
+        }
+
+        button.primary-action {
+            background-color: #1a73e8;
+            /* Google Blue */
+            color: white;
+            border: none;
+            padding: 12px;
+            font-weight: bold;
+            font-size: 14px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-bottom: 5px;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+        }
+
+        button.primary-action:hover {
+            background-color: #1765cc;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        button.primary-action:active {
+            background-color: #1558b0;
+            transform: translateY(1px);
+        }
+
+        /* Sidebar.html or Stylesheet.html */
+
+        .lab-footer {
+            border-top: 1px solid #eeeeee;
+            margin-top: 25px;
+            margin-bottom: 20px;
+            padding-top: 15px;
+            text-align: center;
+            font-family: 'Open Sans', sans-serif;
+        }
+
+        .lab-footer-text {
+            font-size: 12px;
+            color: #666666;
+            margin-bottom: 8px;
+        }
+
+        .btn-guide {
+            display: inline-block;
+            padding: 6px 12px;
+            background-color: #f8f9fa;
+            color: #4285f4;
+            text-decoration: none;
+            border: 1px solid #4285f4;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: bold;
+            transition: background-color 0.2s, color 0.2s;
+        }
+
+        .btn-guide:hover {
+            background-color: #4285f4;
+            color: #ffffff;
+        }
+	</style>
+</head>
+
+<body>
+<h3>Sync Settings</h3>
+<p class="description">Select the target Google Calendar for your events.</p>
+
+<div id="calendarList">
+	<div class="loading">Loading calendars...</div>
+</div>
+
+<div class="button-group">
+	<button class="primary-action" onclick="runSync()">Sync Events to Calendar</button>
+
+	<div id="status-msg"></div>
+
+	<button class="secondary" onclick="captureRows()">Capture Selected Rows</button>
+	<button class="btn-close" onclick="google.script.host.close()">Close</button>
+</div>
+
+<div class="lab-footer">
+	<p class="lab-footer-text">
+		Need a hand with the setup?
+	</p>
+	<a href="https://lab.isallcaps.com/calendar-sync"
+	   target="_blank"
+	   class="btn-guide">
+		📖 VIEW THE GUIDE
+	</a>
+</div>
+
+<script>
+	// Initialize on load
+	window.onload = () => {
+		google.script.run
+			.withSuccessHandler(renderCalendars)
+			.withFailureHandler(showError)
+			.getCalendars();
+	};
+
+	function renderCalendars(calendars) {
+		const list = document.getElementById('calendarList');
+		list.innerHTML = '';
+
+		if (!calendars || calendars.length === 0) {
+			list.innerHTML = '<div class="loading">No calendars found.</div>';
+			return;
+		}
+
+		calendars.forEach(cal => {
+			const div = document.createElement('div');
+			div.className = `cal-item ${cal.selected ? 'selected' : ''}`;
+			div.innerText = cal.name;
+			div.onclick = () => selectCalendar(cal.id, div);
+			list.appendChild(div);
+		});
+	}
+
+	function selectCalendar(id, element) {
+		// Optimistic UI update
+		const items = document.querySelectorAll('.cal-item');
+		items.forEach(i => i.classList.remove('selected'));
+		element.classList.add('selected');
+
+		google.script.run
+			.withSuccessHandler((msg) => {
+				console.log(msg);
+			})
+			.processSelection(id);
+	}
+
+	function runSync() {
+		const status = document.getElementById('status-msg');
+		status.innerText = "Starting sync...";
+		status.style.color = "#5f6368";
+
+		// Calls the addEvents function in your Code.gs
+		google.script.run
+			.withSuccessHandler(() => {
+				status.innerText = "✓ Sync Process Finished";
+				status.style.color = "green";
+			})
+			.withFailureHandler((err) => {
+				status.innerText = "Sync Error: " + err.message;
+				status.style.color = "red";
+			})
+			.addEvents();
+	}
+
+	function captureRows() {
+		const status = document.getElementById('status-msg');
+		status.innerText = "Saving selection...";
+		status.style.color = "#5f6368";
+
+		google.script.run
+			.withSuccessHandler((msg) => {
+				status.innerText = "✓ " + msg; // Show "✓ Rows 2 to 3 saved!"
+				status.style.color = "green";
+
+				// Clear the message after 3 seconds
+				setTimeout(() => { status.innerText = ""; }, 3000);
+			})
+			.withFailureHandler((err) => {
+				status.innerText = "Error saving rows";
+				status.style.color = "red";
+			})
+			.setRowsFromSelection();
+	}
+
+	function showError(err) {
+		document.getElementById('calendarList').innerHTML =
+			`<div style="color:red">Error: ${err.message}</div>`;
+	}
+</script>
+</body>
+
+</html>
